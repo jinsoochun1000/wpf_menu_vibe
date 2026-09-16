@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet build *)",
+      "PowerShell(Start-Process -FilePath $exe)",
+      "PowerShell(Get-Process net10_claude)"
+    ]
+  }
+}

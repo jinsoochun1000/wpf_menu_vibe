@@ -1,0 +1,124 @@
+﻿<Window x:Class="net100_antigravity.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:net100_antigravity.Models"
+        mc:Ignorable="d"
+        Title="Antigravity Menu"
+        Width="1280"
+        Height="760"
+        MinWidth="900"
+        MinHeight="560"
+        Background="#F4F6F8"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <HierarchicalDataTemplate DataType="{x:Type local:MenuItemModel}" ItemsSource="{Binding Children}">
+            <TextBlock Text="{Binding Name}" />
+        </HierarchicalDataTemplate>
+    </Window.Resources>
+
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Background="#17212B" Padding="24,18,24,14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Foreground="#8ED1C6" FontSize="12" FontWeight="SemiBold" Text="WORKSPACE" />
+                    <TextBlock Margin="0,3,0,0" Foreground="White" FontSize="22" FontWeight="Bold" Text="ANTIGRAVITY" />
+                </StackPanel>
+
+                <Menu Grid.Column="1" Margin="42,10,0,0" Background="Transparent" ItemsSource="{Binding Menus}">
+                    <Menu.Resources>
+                        <Style TargetType="MenuItem">
+                            <Setter Property="Foreground" Value="White" />
+                            <Setter Property="FontSize" Value="15" />
+                            <Setter Property="Padding" Value="16,9" />
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="BorderThickness" Value="0" />
+                            <EventSetter Event="Click" Handler="TopMenu_Click" />
+                            <Style.Triggers>
+                                <Trigger Property="IsHighlighted" Value="True">
+                                    <Setter Property="Background" Value="#2E5360" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Menu.Resources>
+                </Menu>
+
+                <TextBlock Grid.Column="2" VerticalAlignment="Center" Foreground="#B8C8CE" FontSize="13" Text="NET 10 / WPF" />
+            </Grid>
+        </Border>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="260" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="#20313B" Padding="20,28">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top">
+                        <TextBlock Foreground="#91B6B2" FontSize="12" FontWeight="SemiBold" Text="NAVIGATION" />
+                        <TextBlock Margin="0,6,0,26" Foreground="White" FontSize="24" FontWeight="Bold" Text="{Binding SelectedMenu.Name}" />
+                    </StackPanel>
+
+                    <ListBox ItemsSource="{Binding SelectedMenu.Children}"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             Foreground="#E6EEF0"
+                             FontSize="15"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Name}" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Padding" Value="14,12" />
+                                <Setter Property="Margin" Value="0,0,0,5" />
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="ItemBorder" Background="Transparent" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                                                <ContentPresenter />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="ItemBorder" Property="Background" Value="#2E5360" />
+                                                </Trigger>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="ItemBorder" Property="Background" Value="#3A817C" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                    </ListBox>
+
+                    <TextBlock DockPanel.Dock="Bottom" Margin="0,20,0,0" Foreground="#91A8AE" FontSize="12" Text="메뉴 테이블과 연결할 수 있는 구조입니다." TextWrapping="Wrap" />
+                </DockPanel>
+            </Border>
+
+            <Grid Grid.Column="1" Margin="42,38,42,38">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Foreground="#3A817C" FontSize="13" FontWeight="SemiBold" Text="OVERVIEW" />
+                <TextBlock Grid.Row="1" Margin="0,8,0,8" Foreground="#17212B" FontSize="34" FontWeight="Bold" Text="{Binding SelectedMenu.Name}" />
+                <TextBlock Grid.Row="2" Margin="0,0,0,24" Foreground="#64747B" FontSize="16" Text="{Binding SelectedMenu.Description}" />
+            </Grid>
+        </Grid>
+    </DockPanel>
+</Window>
