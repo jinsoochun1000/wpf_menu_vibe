@@ -1,0 +1,639 @@
+<Window x:Class="net10_antigravity2.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:net10_antigravity2.ViewModels"
+        xmlns:models="clr-namespace:net10_antigravity2.Models"
+        mc:Ignorable="d"
+        Title="WPF FullDown Menu System - net10_antigravity2 (.NET 10)"
+        Height="780" Width="1240"
+        MinHeight="620" MinWidth="980"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI, Malgun Gothic">
+
+    <Window.DataContext>
+        <vm:MainViewModel/>
+    </Window.DataContext>
+
+    <Grid Background="{StaticResource ContentBackground}">
+        <Grid.RowDefinitions>
+            <!-- 0: Top Bar -->
+            <RowDefinition Height="60"/>
+            <!-- 1: Body (LNB + Content) -->
+            <RowDefinition Height="*"/>
+            <!-- 2: Status Bar -->
+            <RowDefinition Height="28"/>
+        </Grid.RowDefinitions>
+
+        <!-- ========================================================= -->
+        <!-- ROW 0 : TOP NAVIGATION BAR                                -->
+        <!-- ========================================================= -->
+        <Border Grid.Row="0" Background="{StaticResource TopBarBackground}" Panel.ZIndex="10">
+            <Grid Margin="16,0">
+                <Grid.ColumnDefinitions>
+                    <!-- Logo / Brand -->
+                    <ColumnDefinition Width="Auto"/>
+                    <!-- Top Menus (메뉴1 ~ 메뉴5) -->
+                    <ColumnDefinition Width="*"/>
+                    <!-- Right Actions -->
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 1. Logo & Brand -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,24,0">
+                    <Border Width="34" Height="34" Background="{StaticResource PrimaryAccent}" CornerRadius="8" Margin="0,0,10,0">
+                        <!-- Modern App Icon -->
+                        <Path Data="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"
+                              Fill="White"
+                              Width="18" Height="18"
+                              Stretch="Uniform"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="NET10 SYSTEM" Foreground="White" FontWeight="Bold" FontSize="15"/>
+                        <TextBlock Text="Enterprise Portal" Foreground="{StaticResource TextLightMuted}" FontSize="10"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- 2. Top Menu Items Control (메뉴1, 메뉴2, 메뉴3, 메뉴4, 메뉴5) -->
+                <ItemsControl Grid.Column="1"
+                              ItemsSource="{Binding TopMenus}"
+                              VerticalAlignment="Stretch">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Stretch"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type models:MenuItemModel}">
+                            <Button Style="{StaticResource TopMenuButtonStyle}"
+                                    Command="{Binding DataContext.SelectTopMenuCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    CommandParameter="{Binding}"
+                                    MouseEnter="TopMenuItem_MouseEnter">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Path Data="{Binding IconData}"
+                                          Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                          Width="15" Height="15"
+                                          Stretch="Uniform"
+                                          Margin="0,0,8,0"
+                                          VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding MenuName}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- 3. Right Utility Actions -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- FullDown Mega Menu Toggle Button -->
+                    <Button Style="{StaticResource IconToggleButtonStyle}"
+                            Command="{Binding ToggleFullDownCommand}"
+                            ToolTip="전체 하위 메뉴 한눈에 보기 (FullDown Menu)"
+                            Margin="0,0,12,0">
+                        <StackPanel Orientation="Horizontal">
+                            <!-- Mega Menu Icon -->
+                            <Path Data="M3 3h7v7H3V3zm11 0h7v7h-7V3zm-11 11h7v7H3v-7zm11 0h7v7h-7v-7z"
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  Width="14" Height="14"
+                                  Stretch="Uniform"
+                                  Margin="0,0,6,0"
+                                  VerticalAlignment="Center"/>
+                            <TextBlock Text="전체메뉴" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold"/>
+                            <!-- Arrow Indicator -->
+                            <Path Data="M7 10l5 5 5-5z"
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  Width="10" Height="10"
+                                  Stretch="Uniform"
+                                  Margin="4,0,0,0"
+                                  VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- User Profile Avatar Placeholder -->
+                    <Border Width="34" Height="34" CornerRadius="17" Background="#334155" BorderBrush="#475569" BorderThickness="1">
+                        <TextBlock Text="관리자"
+                                   Foreground="#E2E8F0"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ========================================================= -->
+        <!-- ROW 1 : MAIN BODY (LEFT LNB + CONTENT)                    -->
+        <!-- ========================================================= -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <!-- Left Menu (LNB) -->
+                <ColumnDefinition Width="250"/>
+                <!-- Main Content View -->
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- ===================================================== -->
+            <!-- 1. LEFT SIDEBAR MENU                                  -->
+            <!-- ===================================================== -->
+            <Border Grid.Column="0" Background="{StaticResource SidebarBackground}" BorderBrush="#334155" BorderThickness="0,0,1,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <!-- Category Header -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Sub Menu Items List -->
+                        <RowDefinition Height="*"/>
+                        <!-- Bottom Info / Footer -->
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Current Selected Top Menu Header -->
+                    <Border Grid.Row="0"
+                            Background="{StaticResource SidebarHeaderBackground}"
+                            Padding="16,14"
+                            BorderBrush="#1E293B"
+                            BorderThickness="0,0,0,1">
+                        <StackPanel>
+                            <TextBlock Text="CURRENT CATEGORY"
+                                       Foreground="{StaticResource TextLightMuted}"
+                                       FontSize="10"
+                                       FontWeight="Bold"/>
+                            <TextBlock Text="{Binding SelectedTopMenu.MenuName, FallbackValue='메뉴 선택'}"
+                                       Foreground="White"
+                                       FontSize="17"
+                                       FontWeight="Bold"
+                                       Margin="0,4,0,0"/>
+                            <TextBlock Text="{Binding SelectedTopMenu.Description, FallbackValue='상단 메뉴를 선택하세요'}"
+                                       Foreground="{StaticResource TextLightMuted}"
+                                       FontSize="11"
+                                       TextTrimming="CharacterEllipsis"
+                                       Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Sub Menu Items (상단 메뉴 소속 메뉴만 동적 표시) -->
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,8">
+                        <ItemsControl ItemsSource="{Binding SubMenus}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type models:MenuItemModel}">
+                                    <Button Style="{StaticResource SideMenuItemButtonStyle}"
+                                            Command="{Binding DataContext.SelectSubMenuCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding}"
+                                            ToolTip="{Binding Description}"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!-- Left Sidebar Footer / DB Integration Note -->
+                    <Border Grid.Row="2"
+                            Background="#0B1329"
+                            Padding="14,10"
+                            BorderBrush="#1E293B"
+                            BorderThickness="0,1,0,0">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Ellipse Width="7" Height="7" Fill="#10B981" Margin="0,0,6,0"/>
+                                <TextBlock Text="DB Menu Table Sync" Foreground="#94A3B8" FontSize="11" FontWeight="SemiBold"/>
+                            </StackPanel>
+                            <TextBlock Text="IMenuService (Mock / DB Ready)"
+                                       Foreground="#64748B"
+                                       FontSize="10"
+                                       Margin="13,2,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- ===================================================== -->
+            <!-- 2. MAIN CONTENT VIEW                                  -->
+            <!-- ===================================================== -->
+            <Grid Grid.Column="1" Background="{StaticResource ContentBackground}">
+                <Grid.RowDefinitions>
+                    <!-- Content Header & Breadcrumb -->
+                    <RowDefinition Height="Auto"/>
+                    <!-- Main Body View -->
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Breadcrumb & Action Bar -->
+                <Border Grid.Row="0"
+                        Background="{StaticResource CardBackground}"
+                        Padding="24,14"
+                        BorderBrush="{StaticResource BorderLight}"
+                        BorderThickness="0,0,0,1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Breadcrumb & Submenu Info -->
+                        <StackPanel Grid.Column="0">
+                            <!-- Breadcrumb Path -->
+                            <TextBlock Text="{Binding BreadcrumbText}"
+                                       Foreground="{StaticResource TextSecondary}"
+                                       FontSize="12"
+                                       Margin="0,0,0,4"/>
+
+                            <!-- Page Title -->
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding SelectedSubMenu.MenuName, FallbackValue='메뉴를 선택해 주세요'}"
+                                           Foreground="{StaticResource TextPrimary}"
+                                           FontSize="22"
+                                           FontWeight="Bold"/>
+                                <Border Background="#EEF2FF"
+                                        CornerRadius="4"
+                                        Padding="8,2"
+                                        Margin="12,0,0,0"
+                                        VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding SelectedSubMenu.MenuId, StringFormat='ID: {0}'}"
+                                               Foreground="{StaticResource PrimaryAccent}"
+                                               FontSize="11"
+                                               FontWeight="SemiBold"/>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Action Buttons -->
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="새로고침"
+                                    Height="34" Padding="14,0"
+                                    Background="#F1F5F9"
+                                    Foreground="{StaticResource TextPrimary}"
+                                    BorderBrush="{StaticResource BorderLight}"
+                                    BorderThickness="1"
+                                    Cursor="Hand"
+                                    Margin="0,0,8,0">
+                                <Button.Resources>
+                                    <Style TargetType="Border">
+                                        <Setter Property="CornerRadius" Value="6"/>
+                                    </Style>
+                                </Button.Resources>
+                            </Button>
+                            <Button Content="데이터 저장"
+                                    Height="34" Padding="14,0"
+                                    Background="{StaticResource PrimaryAccent}"
+                                    Foreground="White"
+                                    BorderThickness="0"
+                                    FontWeight="SemiBold"
+                                    Cursor="Hand">
+                                <Button.Resources>
+                                    <Style TargetType="Border">
+                                        <Setter Property="CornerRadius" Value="6"/>
+                                    </Style>
+                                </Button.Resources>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Main Content Body -->
+                <ScrollViewer Grid.Row="1" Padding="24">
+                    <StackPanel>
+                        <!-- KPI / Summary Cards (4 Cards) -->
+                        <UniformGrid Columns="4" Margin="0,0,0,20">
+                            <!-- Card 1 -->
+                            <Border Background="{StaticResource CardBackground}"
+                                    CornerRadius="10"
+                                    Padding="18"
+                                    Margin="0,0,12,0"
+                                    BorderBrush="{StaticResource BorderLight}"
+                                    BorderThickness="1">
+                                <StackPanel>
+                                    <TextBlock Text="선택된 상단 대분류" Foreground="{StaticResource TextSecondary}" FontSize="12"/>
+                                    <TextBlock Text="{Binding SelectedTopMenu.MenuName, FallbackValue='-'}"
+                                               Foreground="{StaticResource PrimaryAccent}"
+                                               FontSize="24"
+                                               FontWeight="Bold"
+                                               Margin="0,6,0,0"/>
+                                    <TextBlock Text="{Binding SelectedTopMenu.Description, FallbackValue='-'}"
+                                               Foreground="{StaticResource TextSecondary}"
+                                               FontSize="11"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Card 2 -->
+                            <Border Background="{StaticResource CardBackground}"
+                                    CornerRadius="10"
+                                    Padding="18"
+                                    Margin="0,0,12,0"
+                                    BorderBrush="{StaticResource BorderLight}"
+                                    BorderThickness="1">
+                                <StackPanel>
+                                    <TextBlock Text="선택된 좌측 소분류" Foreground="{StaticResource TextSecondary}" FontSize="12"/>
+                                    <TextBlock Text="{Binding SelectedSubMenu.MenuName, FallbackValue='-'}"
+                                               Foreground="#10B981"
+                                               FontSize="24"
+                                               FontWeight="Bold"
+                                               Margin="0,6,0,0"/>
+                                    <TextBlock Text="{Binding SelectedSubMenu.Description, FallbackValue='-'}"
+                                               Foreground="{StaticResource TextSecondary}"
+                                               FontSize="11"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Card 3 -->
+                            <Border Background="{StaticResource CardBackground}"
+                                    CornerRadius="10"
+                                    Padding="18"
+                                    Margin="0,0,12,0"
+                                    BorderBrush="{StaticResource BorderLight}"
+                                    BorderThickness="1">
+                                <StackPanel>
+                                    <TextBlock Text="소속 하위 메뉴 총수" Foreground="{StaticResource TextSecondary}" FontSize="12"/>
+                                    <TextBlock Text="{Binding SubMenus.Count, StringFormat='{}{0} 개'}"
+                                               Foreground="#8B5CF6"
+                                               FontSize="24"
+                                               FontWeight="Bold"
+                                               Margin="0,6,0,0"/>
+                                    <TextBlock Text="해당 대분류 소속 메뉴 목록" Foreground="{StaticResource TextSecondary}" FontSize="11" Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Card 4 -->
+                            <Border Background="{StaticResource CardBackground}"
+                                    CornerRadius="10"
+                                    Padding="18"
+                                    BorderBrush="{StaticResource BorderLight}"
+                                    BorderThickness="1">
+                                <StackPanel>
+                                    <TextBlock Text="런타임 환경" Foreground="{StaticResource TextSecondary}" FontSize="12"/>
+                                    <TextBlock Text=".NET 10.0"
+                                               Foreground="#F59E0B"
+                                               FontSize="24"
+                                               FontWeight="Bold"
+                                               Margin="0,6,0,0"/>
+                                    <TextBlock Text="WPF MVVM Architecture" Foreground="{StaticResource TextSecondary}" FontSize="11" Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <!-- Detail Information Card -->
+                        <Border Background="{StaticResource CardBackground}"
+                                CornerRadius="10"
+                                Padding="22"
+                                Margin="0,0,0,20"
+                                BorderBrush="{StaticResource BorderLight}"
+                                BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock Text="메뉴 기능 상세 가이드"
+                                           Foreground="{StaticResource TextPrimary}"
+                                           FontSize="16"
+                                           FontWeight="Bold"
+                                           Margin="0,0,0,14"/>
+
+                                <TextBlock TextWrapping="Wrap"
+                                           LineHeight="22"
+                                           Foreground="{StaticResource TextSecondary}"
+                                           FontSize="13">
+                                    <Run FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}">[동작 방식 안내]</Run><LineBreak/>
+                                    1. <Run FontWeight="SemiBold">상단 메뉴 선택:</Run> 상단에서 [메뉴1] ~ [메뉴5]를 클릭하면, 좌측 사이드바에는 오직 해당 상단 메뉴에 소속된 5개의 하위 메뉴(예: 메뉴11~15 등)만 동적으로 표시됩니다.<LineBreak/>
+                                    2. <Run FontWeight="SemiBold">FullDown Menu (전체 풀다운):</Run> 상단 메뉴에 마우스를 올리거나 우측의 [전체메뉴] 버튼을 클릭하면, 5개 대분류의 하위 메뉴 전체가 열(Column) 형태로 아래로 부드럽게 펼쳐집니다.<LineBreak/>
+                                    3. <Run FontWeight="SemiBold">DB 연동 확장성:</Run> 본 구조는 IMenuService 인터페이스와 MenuItemModel을 바탕으로 제작되어, 향후 실제 데이터베이스 테이블(TB_MENU)에서 데이터를 불러와 컬렉션에 채워 넣기만 하면 완벽하게 연동됩니다.
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Simulation Data Grid / Mock Table -->
+                        <Border Background="{StaticResource CardBackground}"
+                                CornerRadius="10"
+                                Padding="20"
+                                BorderBrush="{StaticResource BorderLight}"
+                                BorderThickness="1">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,12">
+                                    <TextBlock Text="현재 메뉴 소속 하위 항목 레코드 데이터 미리보기"
+                                               Foreground="{StaticResource TextPrimary}"
+                                               FontSize="15"
+                                               FontWeight="Bold"/>
+                                    <TextBlock Text="DB 컬럼 매핑 시뮬레이션"
+                                               HorizontalAlignment="Right"
+                                               Foreground="{StaticResource TextSecondary}"
+                                               FontSize="12"/>
+                                </Grid>
+
+                                <!-- Table Header -->
+                                <Border Background="#F8FAFC" BorderBrush="{StaticResource BorderLight}" BorderThickness="1" CornerRadius="6,6,0,0" Padding="12,10">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="100"/>
+                                            <ColumnDefinition Width="120"/>
+                                            <ColumnDefinition Width="150"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="100"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="메뉴 ID" FontWeight="Bold" Foreground="{StaticResource TextSecondary}"/>
+                                        <TextBlock Grid.Column="1" Text="부모 ID" FontWeight="Bold" Foreground="{StaticResource TextSecondary}"/>
+                                        <TextBlock Grid.Column="2" Text="메뉴 명칭" FontWeight="Bold" Foreground="{StaticResource TextSecondary}"/>
+                                        <TextBlock Grid.Column="3" Text="상세 설명" FontWeight="Bold" Foreground="{StaticResource TextSecondary}"/>
+                                        <TextBlock Grid.Column="4" Text="정렬 순서" FontWeight="Bold" Foreground="{StaticResource TextSecondary}" HorizontalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Table Rows -->
+                                <ItemsControl ItemsSource="{Binding SubMenus}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type models:MenuItemModel}">
+                                            <Border BorderBrush="{StaticResource BorderLight}"
+                                                    BorderThickness="1,0,1,1"
+                                                    Padding="12,10">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                <Setter Property="Background" Value="#EFF6FF"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="100"/>
+                                                        <ColumnDefinition Width="120"/>
+                                                        <ColumnDefinition Width="150"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="100"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{Binding MenuId}" Foreground="{StaticResource TextPrimary}" FontWeight="Medium"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding ParentId}" Foreground="{StaticResource TextSecondary}"/>
+                                                    <TextBlock Grid.Column="2" Text="{Binding MenuName}" Foreground="{StaticResource PrimaryAccentDark}" FontWeight="SemiBold"/>
+                                                    <TextBlock Grid.Column="3" Text="{Binding Description}" Foreground="{StaticResource TextSecondary}"/>
+                                                    <TextBlock Grid.Column="4" Text="{Binding SortOrder}" Foreground="{StaticResource TextSecondary}" HorizontalAlignment="Center"/>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+
+        <!-- ========================================================= -->
+        <!-- ROW 2 : STATUS BAR                                        -->
+        <!-- ========================================================= -->
+        <Border Grid.Row="2" Background="#0B1329" BorderBrush="#1E293B" BorderThickness="0,1,0,0">
+            <Grid Margin="16,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse Width="6" Height="6" Fill="#10B981" Margin="0,0,8,0"/>
+                    <TextBlock Text="{Binding CurrentStatusMessage}" Foreground="#94A3B8" FontSize="11"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Target: .NET 10.0 (WPF)" Foreground="#64748B" FontSize="11" Margin="0,0,16,0"/>
+                    <TextBlock Text="Ready" Foreground="#10B981" FontSize="11" FontWeight="SemiBold"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ========================================================= -->
+        <!-- OVERLAY : FULLDOWN (MEGA MENU) DROPDOWN PANEL             -->
+        <!-- ========================================================= -->
+        <!-- Dim Background Mask (클릭 시 풀다운 닫기) -->
+        <Grid Grid.Row="1" Grid.RowSpan="2"
+              Background="#40000000"
+              Visibility="{Binding IsFullDownOpen, Converter={StaticResource BoolToVisConverter}}"
+              MouseLeftButtonDown="DimOverlay_MouseLeftButtonDown"
+              Panel.ZIndex="100"/>
+
+        <!-- Mega Menu Panel (Top 바로 밑에 배치) -->
+        <Border Grid.Row="1"
+                VerticalAlignment="Top"
+                Visibility="{Binding IsFullDownOpen, Converter={StaticResource BoolToVisConverter}}"
+                Background="{StaticResource FullDownBackground}"
+                BorderBrush="#CBD5E1"
+                BorderThickness="0,0,0,1"
+                Padding="24,20"
+                Panel.ZIndex="101"
+                MouseLeave="FullDownMenu_MouseLeave">
+            <Border.Effect>
+                <DropShadowEffect Color="#0F172A" BlurRadius="25" ShadowDepth="8" Opacity="0.25" Direction="270"/>
+            </Border.Effect>
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <!-- Header -->
+                    <RowDefinition Height="Auto"/>
+                    <!-- 5 Columns Menu List -->
+                    <RowDefinition Height="*"/>
+                    <!-- Footer -->
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Mega Menu Title & Close Button -->
+                <Grid Grid.Row="0" Margin="0,0,0,16">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="전체 메뉴 FullDown 맵"
+                                   FontSize="16"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource TextPrimary}"/>
+                        <TextBlock Text="— 원하는 메뉴를 클릭하면 해당 소속 화면으로 즉시 이동합니다."
+                                   FontSize="12"
+                                   Foreground="{StaticResource TextSecondary}"
+                                   VerticalAlignment="Center"
+                                   Margin="8,0,0,0"/>
+                    </StackPanel>
+
+                    <!-- Close Button -->
+                    <Button HorizontalAlignment="Right"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Cursor="Hand"
+                            Command="{Binding CloseFullDownCommand}"
+                            Padding="6">
+                        <Path Data="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"
+                              Fill="#64748B"
+                              Width="14" Height="14"
+                              Stretch="Uniform"/>
+                    </Button>
+                </Grid>
+
+                <!-- 5 Columns Grid (메뉴1, 메뉴2, 메뉴3, 메뉴4, 메뉴5 및 각 하위메뉴) -->
+                <ItemsControl Grid.Row="1" ItemsSource="{Binding TopMenus}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="5"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type models:MenuItemModel}">
+                            <Border Margin="8,0"
+                                    Background="#F8FAFC"
+                                    BorderBrush="#E2E8F0"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Padding="12">
+                                <StackPanel>
+                                    <!-- Column Header (대분류 메뉴) -->
+                                    <Button Background="Transparent"
+                                            BorderThickness="0"
+                                            Cursor="Hand"
+                                            HorizontalContentAlignment="Left"
+                                            Command="{Binding DataContext.SelectTopMenuCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding}"
+                                            Margin="0,0,0,10">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Border Width="26" Height="26" Background="#EEF2FF" CornerRadius="6" Margin="0,0,8,0">
+                                                <Path Data="{Binding IconData}"
+                                                      Fill="{StaticResource PrimaryAccent}"
+                                                      Width="14" Height="14"
+                                                      Stretch="Uniform"
+                                                      HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center"/>
+                                            </Border>
+                                            <TextBlock Text="{Binding MenuName}"
+                                                       FontWeight="Bold"
+                                                       FontSize="15"
+                                                       Foreground="{StaticResource PrimaryAccentDark}"
+                                                       VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+
+                                    <Separator Background="#E2E8F0" Margin="0,0,0,8"/>
+
+                                    <!-- Sub Items List (메뉴11~15 등) -->
+                                    <ItemsControl ItemsSource="{Binding Children}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="{x:Type models:MenuItemModel}">
+                                                <Button Style="{StaticResource FullDownSubItemButtonStyle}"
+                                                        Command="{Binding DataContext.SelectSubMenuCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding}"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Mega Menu Footer Note -->
+                <Border Grid.Row="2"
+                        Margin="0,16,0,0"
+                        Padding="12,8"
+                        Background="#F1F5F9"
+                        CornerRadius="6">
+                    <TextBlock Text="※ 상단 메뉴에 마우스를 올리거나 우측 '전체메뉴' 버튼을 통해 언제든 이 풀다운 패널을 여닫을 수 있습니다."
+                               FontSize="11"
+                               Foreground="{StaticResource TextSecondary}"/>
+                </Border>
+            </Grid>
+        </Border>
+
+    </Grid>
+</Window>
